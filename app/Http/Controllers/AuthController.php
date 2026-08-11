@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\LoginRequest;
 use App\Service\AuthService;
-use Throwable;
-use Exception;
 
 class AuthController extends Controller
 {
@@ -23,48 +21,30 @@ public function __construct(AuthService $authService)
 
     public function register(RegisterRequest $request)
     {
-        try {
+        return $this->tryOrFail(function () use ($request) {
             $user = $this->authService->registerUser($request->validated());
-            return response()->json([
-                'message' => 'User registered successfully',
-                'user' => $user
-            ], 201);
-        } catch (Throwable $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
-        }
-    }
-    
 
+            return $this->successResponse('User registered successfully', $user, 201);
+        });
+    }
 
     public function login(LoginRequest $request)
     {
-        try {
+        return $this->tryOrFail(function () use ($request) {
             $data = $this->authService->loginUser($request->validated());
-            return response()->json([
-                'success'=> true,
-                'message' => 'User logged in successfully',
-                'data'=> $data['user'],
-                'token' => $data['token']
-            ], 200);
-        } catch (Exception $e) {
-            return response()->json(['message' => $e->getMessage()], $e->getCode());
-        }catch (Throwable $e){
-            report($e);
-            return response()->json(['message' => 'internal server error'], 500);
-        }
+
+            return $this->successResponse('User logged in successfully', $data['user'], 200, [
+                'token' => $data['token'],
+            ]);
+        });
     }
+
     public function logout(Request $request)
     {
-        try{
+        return $this->tryOrFail(function () use ($request) {
             $this->authService->logoutUser($request->user());
-            return response()->json([
-                'success'=> true,
-                'message' => 'User logged out successfully',
-                ],200);
-        }catch (Throwable $e){
-            report($e);
-            return response()->json(['message' => 'internal server error'], 500);
 
-        }
+            return $this->successResponse('User logged out successfully');
+        });
     }
 }

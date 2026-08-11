@@ -3,8 +3,8 @@
 namespace App\Service;
 
 use App\Models\User;
+use App\Exceptions\ApiException;
 use Illuminate\Support\Facades\Auth;
-use Exception;
 
 // Class Service untuk menangani logika bisnis autentikasi (Register, Login, Logout)
 class AuthService
@@ -26,7 +26,7 @@ class AuthService
         // Memeriksa kredensial (email & password) menggunakan Facade Auth
         if(!Auth::attempt($credentials)){
             // Jika login gagal, lemparkan Exception dengan pesan error dan HTTP Status Code 401
-            throw new Exception ('Invalid login details',401);
+            throw new ApiException('Invalid login details', 401);
         }
 
         // Mengambil data objek user yang sedang berhasil login
