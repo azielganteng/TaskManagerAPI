@@ -30,7 +30,8 @@ public function __construct(AuthService $authService)
                 'user' => $user
             ], 201);
         } catch (Throwable $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            report($e);
+            return response()->json(['message' => 'internal server error'], 500);
         }
     }
     
@@ -47,7 +48,12 @@ public function __construct(AuthService $authService)
                 'token' => $data['token']
             ], 200);
         } catch (Exception $e) {
-            return response()->json(['message' => $e->getMessage()], $e->getCode());
+            $status = (int) $e->getCode();
+
+            return response()->json(
+                ['message' => $e->getMessage()],
+                $status >= 400 && $status < 600 ? $status : 401
+            );
         }catch (Throwable $e){
             report($e);
             return response()->json(['message' => 'internal server error'], 500);
