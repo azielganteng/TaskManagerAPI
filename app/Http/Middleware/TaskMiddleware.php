@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Traits\ApiResponse;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 // Class Middleware untuk memverifikasi kepemilikan dan hak akses user terhadap data Task
 class TaskMiddleware
 {
+    use ApiResponse;
+
     /**
      * Handle an incoming request.
      *
@@ -28,12 +31,12 @@ class TaskMiddleware
             // 2. Memeriksa apakah user_id pada task tidak cocok dengan ID user yang sedang login
             if($task && (int)$task->user_id !== Auth::id()){
                 // Mengembalikan response JSON error 403 (Forbidden) jika user mencoba mengakses task milik orang lain
-                return response()->json(['message' => 'You are not authorized to access this task'], 403);
+                return $this->errorResponse('You are not authorized to access this task', 403);
             }
         } catch(ModelNotFoundException ){
             // 3. Menangkap Exception jika task tidak ditemukan di database
             // Mengembalikan response JSON error 404 (Not Found)
-            return response()->json(['message' => 'Task not found'], 404);
+            return $this->errorResponse('Task not found', 404);
         }
 
         // 4. Jika pemeriksaan berhasil (task ditemukan dan milik user yang sedang login),

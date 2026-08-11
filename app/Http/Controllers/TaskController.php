@@ -5,10 +5,6 @@ use App\Service\TaskService;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Http\Resources\TaskResource;
-use Throwable;
-
-
-
 
 class TaskController extends Controller
 {
@@ -25,20 +21,11 @@ public function __construct(TaskService $taskService)
      */
     public function index()
     {
-        try{
+        return $this->tryOrFail(function () {
             $task = $this->taskService->getAllTasks(); // Mengambil semua data tugas dari Service
-            return response()->json([
-                'success' => true,
-                'message' => 'Task retrieved successfully',
-                'data' => TaskResource::collection($task),
-            ],200);
-        }catch(Throwable $e){
-            report($e);
-            return response()->json([
-                'success' => false,
-                'message' => 'internal server error'
-            ],500);
-        }
+
+            return $this->successResponse('Task retrieved successfully', TaskResource::collection($task));
+        });
     }
 
     /**
@@ -46,20 +33,11 @@ public function __construct(TaskService $taskService)
      */
     public function store(StoreTaskRequest $request)
     {
-        try{
+        return $this->tryOrFail(function () use ($request) {
             $task = $this->taskService->createTask($request->validated());
-            return response()->json([
-                'success' => true,
-                'message' => 'Task created successfully',
-                'data' => new TaskResource($task),
-            ],201);
-        }catch(Throwable $e){
-            report($e);
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ],500);
-        }
+
+            return $this->successResponse('Task created successfully', new TaskResource($task), 201);
+        });
     }
 
     /**
@@ -67,20 +45,11 @@ public function __construct(TaskService $taskService)
      */
     public function show(string $id)
     {
-        try{
+        return $this->tryOrFail(function () use ($id) {
             $task = $this->taskService->getTaskById($id);
-            return response()->json([
-                'success' => true,
-                'message' => 'Task retrieved successfully',
-                'data' => new TaskResource($task),
-            ],200);
-        }catch(Throwable $e){
-            report($e);
-            return response()->json([
-                'success' => false,
-                'message' => 'internal server error'
-            ],500);
-        }
+
+            return $this->successResponse('Task retrieved successfully', new TaskResource($task));
+        });
     }
 
     /**
@@ -88,21 +57,12 @@ public function __construct(TaskService $taskService)
      */
     public function update(UpdateTaskRequest $request, string $id)
     {
-        try{
+        return $this->tryOrFail(function () use ($request, $id) {
             // Memperbarui data tugas berdasarkan ID menggunakan data yang sudah tervalidasi
-            $updateTask = $this->taskService->updateTask($id,$request->validated());
-            return response()->json([
-                'success' => true,
-                'message' => 'Task updated successfully',
-                'data' => new TaskResource($updateTask),
-            ],200);
-        }catch(Throwable $e){
-            report($e);
-            return response()->json([
-                'success' => false,
-                'message' => 'internal server error'
-            ],500);
-        }
+            $updateTask = $this->taskService->updateTask($id, $request->validated());
+
+            return $this->successResponse('Task updated successfully', new TaskResource($updateTask));
+        });
     }
 
     /**
@@ -110,20 +70,10 @@ public function __construct(TaskService $taskService)
      */
     public function destroy(string $id)
     {
-        try{
+        return $this->tryOrFail(function () use ($id) {
             $this->taskService->deleteTask($id);
-            return response()->json([
-                'success' => true,
-                'message' => 'Task deleted successfully'
-            ],200);
-        }catch(Throwable $e){
-            report($e);
-            return response()->json([
-                'success' => false,
-                'message' => 'internal server error'
-            ],500);
-        }
+
+            return $this->successResponse('Task deleted successfully');
+        });
     }
-   
-    
 }
