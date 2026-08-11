@@ -57,7 +57,7 @@ public function __construct(TaskService $taskService)
             report($e);
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => 'internal server error'
             ],500);
         }
     }

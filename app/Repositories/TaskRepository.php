@@ -20,8 +20,8 @@ class TaskRepository implements TaskRepositoryInterface
     // Fungsi untuk mengambil satu detail tugas berdasarkan ID
     public function getTaskById(int $id)
     {
-        // Mencari data task berdasarkan ID (otomatis melempar error 404 jika tidak ditemukan)
-        return Task::findOrFail($id);
+        // Mencari data task milik user yang sedang login (otomatis melempar error 404 jika tidak ditemukan)
+        return Task::query()->where('user_id', Auth::id())->findOrFail($id);
     }
 
     // Fungsi untuk memproses pembuatan dan penyimpanan data tugas baru
